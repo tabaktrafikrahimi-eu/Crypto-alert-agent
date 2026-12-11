@@ -3,7 +3,12 @@ name: setup2-alert-agent
 on:
   schedule:
     - cron: "3 * * * *"      # every hour, 3 minutes past (UTC)
-  workflow_dispatch: {}      # manual "Run workflow" button
+  workflow_dispatch:         # manual "Run workflow" button
+    inputs:
+      test:
+        description: "Only send a Telegram test message"
+        type: boolean
+        default: false
 
 jobs:
   scan:
@@ -25,7 +30,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python setup2_agent.py
+        run: python setup2_agent.py ${{ inputs.test && '--test' || '' }}
         working-directory: setup2
       - name: Save alert memory
         if: always()

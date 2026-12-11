@@ -317,8 +317,14 @@ def backtest(days, verbose):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--test", action="store_true", help="send a Telegram test message and exit")
     ap.add_argument("--backtest", action="store_true")
     ap.add_argument("--days", type=int, default=500)
     ap.add_argument("--quiet", action="store_true", help="backtest: summary only")
     a = ap.parse_args()
+    if a.test:
+        if not (os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID")):
+            sys.exit("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID secrets are missing")
+        send_telegram("✅ ایجنت ستاپ 2 به تلگرام وصل است.")
+        sys.exit(0)
     backtest(a.days, not a.quiet) if a.backtest else live(a.dry_run)
