@@ -1,0 +1,35 @@
+name: setup1-alert-agent
+
+on:
+  schedule:
+    - cron: "3 * * * *"      # every hour, 3 minutes past (UTC)
+  workflow_dispatch: {}      # manual "Run workflow" button
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Restore alert memory
+        uses: actions/cache/restore@v4
+        with:
+          path: setup1/state.json
+          key: setup1-state-${{ github.run_id }}
+          restore-keys: setup1-state-
+      - name: Scan coins
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python setup1_agent.py
+        working-directory: setup1
+      - name: Save alert memory
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: setup1/state.json
+          key: setup1-state-${{ github.run_id }}
