@@ -41,7 +41,7 @@ CFG = dict(
     div_pivot_left=3, div_pivot_right=3,   # swing point = lowest/highest of 3 candles each side
     div_min_gap=5, div_max_gap=60,         # days between the two swing points
     div_min_rsi_diff=2.0,                  # RSI must differ by at least this much
-    div_rsi_bull_max=40, div_rsi_bear_min=60,  # one of the two RSI points must be this extreme
+    div_rsi_bull_max=30, div_rsi_bear_min=70,  # first divergence point must be oversold (<30) or overbought (>70)
     div_max_age_days=20,                   # how long a divergence stays "armed"
     # support/resistance zones (daily)
     zone_pivot_len=5,                      # stronger swing points for zones
